@@ -12,6 +12,7 @@ import com.househelp.medicalaccounting.medication.service.MedicationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
+@RequiredArgsConstructor
 @Tag(name = "Справочник лекарств", description = "Добавление, изменение, поиск и удаление лекарств из базы")
 public class MedicationController implements MedicationApi {
 
@@ -46,10 +48,6 @@ public class MedicationController implements MedicationApi {
     }
 
     private final MedicationService medicationService;
-
-    public MedicationController(MedicationService medicationService) {
-        this.medicationService = medicationService;
-    }
 
     @Override
     @Operation(summary = "Добавить лекарство в справочник")

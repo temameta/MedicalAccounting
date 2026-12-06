@@ -1,5 +1,7 @@
 package com.househelp.medicalaccounting.api.medication;
 
+import lombok.Getter;
+
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
@@ -8,6 +10,7 @@ import java.util.Set;
  * Dosage form. Each form explicitly lists the packaging variants that make sense for it,
  * so "powder in a jar" and "powder in sachets" are different, unambiguous combinations.
  */
+@Getter
 public enum MedicationForm {
 
     TABLET("таблетки", EnumSet.of(
@@ -43,14 +46,6 @@ public enum MedicationForm {
     MedicationForm(String displayName, Set<Packaging> supportedPackaging) {
         this.displayName = displayName;
         this.supportedPackaging = Collections.unmodifiableSet(supportedPackaging);
-    }
-
-    public String getDisplayName() {
-        return displayName;
-    }
-
-    public Set<Packaging> getSupportedPackaging() {
-        return supportedPackaging;
     }
 
     public boolean supports(Packaging packaging) {

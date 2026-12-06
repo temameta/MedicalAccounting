@@ -12,6 +12,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -21,6 +25,8 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "inventory_items")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class InventoryItem {
 
     @Id
@@ -46,41 +52,13 @@ public class InventoryItem {
     @Column(name = "version", nullable = false)
     private long version;
 
-    protected InventoryItem() {
-    }
-
-    public static InventoryItem create(Medication medication, BigDecimal quantity) {
-        InventoryItem item = new InventoryItem();
-        item.medication = medication;
-        item.quantity = Quantities.normalize(quantity);
-        return item;
+    @Builder
+    private InventoryItem(Medication medication, BigDecimal quantity) {
+        this.medication = medication;
+        this.quantity = Quantities.normalize(quantity);
     }
 
     public void decrement(BigDecimal amount) {
         this.quantity = Quantities.normalize(this.quantity.subtract(amount));
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public Medication getMedication() {
-        return medication;
-    }
-
-    public BigDecimal getQuantity() {
-        return quantity;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public long getVersion() {
-        return version;
     }
 }

@@ -17,6 +17,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -30,6 +34,8 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "medications")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Medication {
 
     @Id
@@ -78,17 +84,13 @@ public class Medication {
     @Column(name = "version", nullable = false)
     private long version;
 
-    protected Medication() {
-    }
-
-    public static Medication create(String name,
-                                    List<String> activeIngredients,
-                                    String dosage,
-                                    MedicationForm form,
-                                    Packaging packaging) {
-        Medication medication = new Medication();
-        medication.apply(name, activeIngredients, dosage, form, packaging);
-        return medication;
+    @Builder
+    private Medication(String name,
+                       List<String> activeIngredients,
+                       String dosage,
+                       MedicationForm form,
+                       Packaging packaging) {
+        apply(name, activeIngredients, dosage, form, packaging);
     }
 
     public void update(String name,
@@ -120,49 +122,5 @@ public class Medication {
             unique.putIfAbsent(ingredient.getNormalizedName(), ingredient);
         }
         return new ArrayList<>(unique.values());
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getNameNormalized() {
-        return nameNormalized;
-    }
-
-    public List<ActiveIngredient> getActiveIngredients() {
-        return activeIngredients;
-    }
-
-    public String getDosage() {
-        return dosage;
-    }
-
-    public MedicationForm getForm() {
-        return form;
-    }
-
-    public Packaging getPackaging() {
-        return packaging;
-    }
-
-    public StockUnit getStockUnit() {
-        return stockUnit;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public long getVersion() {
-        return version;
     }
 }

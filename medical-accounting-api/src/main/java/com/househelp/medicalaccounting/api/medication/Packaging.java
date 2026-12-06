@@ -1,10 +1,13 @@
 package com.househelp.medicalaccounting.api.medication;
 
+import lombok.Getter;
+
 /**
  * The physical package the medication is stored in. Together with {@link MedicationForm}
  * this defines exactly what kind of item is kept in the cabinet, for example
  * {@code POWDER + SACHET} or {@code POWDER + JAR}.
  */
+@Getter
 public enum Packaging {
 
     JAR("баночка"),
@@ -22,9 +25,5 @@ public enum Packaging {
 
     Packaging(String displayName) {
         this.displayName = displayName;
-    }
-
-    public String getDisplayName() {
-        return displayName;
     }
 }

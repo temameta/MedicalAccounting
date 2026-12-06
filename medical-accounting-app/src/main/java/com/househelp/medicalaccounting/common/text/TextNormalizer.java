@@ -1,5 +1,7 @@
 package com.househelp.medicalaccounting.common.text;
 
+import lombok.experimental.UtilityClass;
+
 import java.util.Locale;
 
 /**
@@ -9,10 +11,8 @@ import java.util.Locale;
  * Cyrillic (and any other non-ASCII) text is matched consistently regardless of the PostgreSQL
  * locale installed on the server.
  */
-public final class TextNormalizer {
-
-    private TextNormalizer() {
-    }
+@UtilityClass
+public class TextNormalizer {
 
     public static String collapseWhitespace(String value) {
         if (value == null) {

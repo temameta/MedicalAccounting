@@ -26,6 +26,8 @@ REST‑сервис для учёта лекарств в домашней ап�
 - PostgreSQL
 - Flyway
 - springdoc-openapi 3.2.1
+- Lombok
+- MapStruct 1.6.3
 - SLF4J / Logback
 - JUnit 6, MockMvc, Testcontainers 2.x
 
@@ -431,8 +433,8 @@ curl -X DELETE "http://localhost:8080/api/v1/medications/<medication-id>?cascade
 
 ## Логирование действий
 
-`MedicationService` и `InventoryService` пишут структурированные сообщения через SLF4J/Logback.
-Ключ `action=` позволяет легко фильтровать события.
+`MedicationService` и `InventoryService` пишут структурированные сообщения через SLF4J/Logback
+(логгер создаётся Lombok-аннотацией `@Slf4j`). Ключ `action=` позволяет легко фильтровать события.
 
 Успешные изменяющие операции логируются на уровне `INFO`:
 
@@ -463,6 +465,18 @@ logging:
     com.househelp.medicalaccounting: DEBUG
 ```
 
+## Lombok и MapStruct
+
+- **Lombok** используется для однотипного кода: `@Getter`, `@Builder`, `@NoArgsConstructor`,
+  `@RequiredArgsConstructor` и `@Slf4j`. Билдеры применяются для создания JPA-сущностей
+  `Medication` и `InventoryItem`, конструкторы сервисов и контроллеров генерируются Lombok.
+- **MapStruct** используется вместо ручных мапперов. `MedicationMapper` и `InventoryMapper` —
+  Spring-бины; их реализации `*MapperImpl` генерируются при компиляции. Настроены
+  `componentModel = SPRING`, constructor injection и `unmappedTargetPolicy = ERROR`, поэтому
+  забытое поле в DTO не пройдёт сборку.
+- Annotation processors настроены в `pom.xml`; порядок — Lombok, Lombok-MapStruct binding,
+  MapStruct processor.
+
 ## Решения по реализации
 
 - **Единица остатка выводится из формы и упаковки.** Это исключает ситуацию, когда для жидкости
@@ -479,6 +493,8 @@ logging:
   оптимистическая блокировка (`@Version`).
 - **Пагинация и сортировка используют белый список полей.** Нельзя сортировать по произвольному
   свойству сущности; ошибка возвращается как `400` с перечнем доступных полей.
+- **Маппинг выполняется MapStruct.** Ручные преобразования сущностей в DTO удалены; при изменении
+  DTO сборка укажет на незаполненное поле.
 
 ## Структура проекта
 
@@ -507,11 +523,11 @@ medical-accounting-app/                  # реализация сервиса
 │   ├── inventory
 │   │   ├── api      # контроллер, реализующий InventoryApi
 │   │   ├── domain   # InventoryItem, репозиторий
-│   │   └── service  # бизнес-логика, спецификации, маппер, логирование
+│   │   └── service  # бизнес-логика, спецификации, MapStruct-маппер, логирование
 │   ├── medication
 │   │   ├── api      # контроллер, реализующий MedicationApi
 │   │   ├── domain   # Medication, StockUnitResolver, репозиторий
-│   │   └── service  # бизнес-логика, спецификации, маппер, логирование
+│   │   └── service  # бизнес-логика, спецификации, MapStruct-маппер, логирование
 │   └── config       # OpenAPI
 ├── src/main/resources
 │   ├── application.yaml

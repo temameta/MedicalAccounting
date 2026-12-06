@@ -1,6 +1,7 @@
 package com.househelp.medicalaccounting.common.api;
 
 import com.househelp.medicalaccounting.common.error.BadRequestException;
+import lombok.experimental.UtilityClass;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -14,13 +15,11 @@ import java.util.Map;
  * names and JPA property paths. This keeps clients from passing arbitrary entity properties and
  * yields predictable 400 errors.
  */
-public final class PageableFactory {
+@UtilityClass
+public class PageableFactory {
 
     private static final int DEFAULT_PAGE_SIZE = 20;
     private static final int MAX_PAGE_SIZE = 100;
-
-    private PageableFactory() {
-    }
 
     public static Pageable map(Pageable requested,
                                Map<String, String> allowedSorts,

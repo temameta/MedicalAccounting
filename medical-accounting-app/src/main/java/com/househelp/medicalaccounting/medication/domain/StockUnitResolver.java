@@ -4,6 +4,7 @@ import com.househelp.medicalaccounting.api.medication.MedicationForm;
 import com.househelp.medicalaccounting.api.medication.Packaging;
 import com.househelp.medicalaccounting.api.medication.StockUnit;
 import com.househelp.medicalaccounting.common.error.BadRequestException;
+import lombok.experimental.UtilityClass;
 
 import java.util.stream.Collectors;
 
@@ -11,10 +12,8 @@ import java.util.stream.Collectors;
  * Application-side rule that derives the tracked stock unit from the API contract's
  * dosage form and packaging combination.
  */
-public final class StockUnitResolver {
-
-    private StockUnitResolver() {
-    }
+@UtilityClass
+public class StockUnitResolver {
 
     public static StockUnit resolve(MedicationForm form, Packaging packaging) {
         if (!form.supports(packaging)) {

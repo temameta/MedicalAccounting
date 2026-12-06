@@ -13,6 +13,7 @@ import com.househelp.medicalaccounting.inventory.service.InventoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
+@RequiredArgsConstructor
 @Tag(name = "Домашняя аптечка", description = "Позиции в аптечке, остатки, поиск, фильтрация и списание")
 public class InventoryController implements InventoryApi {
 
@@ -49,10 +51,6 @@ public class InventoryController implements InventoryApi {
     }
 
     private final InventoryService inventoryService;
-
-    public InventoryController(InventoryService inventoryService) {
-        this.inventoryService = inventoryService;
-    }
 
     @Override
     @Operation(summary = "Добавить позицию лекарства в аптечку")

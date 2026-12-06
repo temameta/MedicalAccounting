@@ -1,11 +1,11 @@
 package com.househelp.medicalaccounting.common.measure;
 
+import lombok.experimental.UtilityClass;
+
 import java.math.BigDecimal;
 
-public final class Quantities {
-
-    private Quantities() {
-    }
+@UtilityClass
+public class Quantities {
 
     /**
      * Removes trailing zeros without switching to scientific notation.

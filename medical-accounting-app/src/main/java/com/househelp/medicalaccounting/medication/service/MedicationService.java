@@ -9,8 +9,8 @@ import com.househelp.medicalaccounting.common.error.NotFoundException;
 import com.househelp.medicalaccounting.inventory.domain.InventoryItemRepository;
 import com.househelp.medicalaccounting.medication.domain.Medication;
 import com.househelp.medicalaccounting.medication.domain.MedicationRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,35 +18,30 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class MedicationService {
-
-    private static final Logger log = LoggerFactory.getLogger(MedicationService.class);
 
     private final MedicationRepository medicationRepository;
     private final InventoryItemRepository inventoryItemRepository;
-
-    public MedicationService(MedicationRepository medicationRepository,
-                             InventoryItemRepository inventoryItemRepository) {
-        this.medicationRepository = medicationRepository;
-        this.inventoryItemRepository = inventoryItemRepository;
-    }
+    private final MedicationMapper medicationMapper;
 
     @Transactional
     public MedicationResponse create(MedicationRequest request) {
-        Medication medication = Medication.create(
-                request.name(),
-                request.activeIngredients(),
-                request.dosage(),
-                request.form(),
-                request.packaging()
-        );
+        Medication medication = Medication.builder()
+                .name(request.name())
+                .activeIngredients(request.activeIngredients())
+                .dosage(request.dosage())
+                .form(request.form())
+                .packaging(request.packaging())
+                .build();
 
         Medication saved = medicationRepository.saveAndFlush(medication);
         log.info("action=medication_created medicationId={} name='{}' form={} packaging={} unit={}",
                 saved.getId(), saved.getName(), saved.getForm(), saved.getPackaging(), saved.getStockUnit());
 
-        return MedicationMapper.toResponse(saved);
+        return medicationMapper.toResponse(saved);
     }
 
     @Transactional
@@ -77,13 +72,13 @@ public class MedicationService {
         log.info("action=medication_updated medicationId={} name='{}' form={} packaging={} unit={}",
                 saved.getId(), saved.getName(), saved.getForm(), saved.getPackaging(), saved.getStockUnit());
 
-        return MedicationMapper.toResponse(saved);
+        return medicationMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
     public MedicationResponse get(UUID id) {
         log.debug("action=medication_get medicationId={}", id);
-        return MedicationMapper.toResponse(getDetailedEntity(id));
+        return medicationMapper.toResponse(getDetailedEntity(id));
     }
 
     @Transactional(readOnly = true)
@@ -95,7 +90,7 @@ public class MedicationService {
 
         Page<MedicationResponse> page = medicationRepository
                 .findAll(MedicationSpecifications.filtered(filter), pageable)
-                .map(MedicationMapper::toResponse);
+                .map(medicationMapper::toResponse);
         return PageResponseFactory.from(page);
     }
 

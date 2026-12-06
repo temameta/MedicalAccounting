@@ -3,32 +3,33 @@ package com.househelp.medicalaccounting.medication.service;
 import com.househelp.medicalaccounting.api.medication.dto.MedicationResponse;
 import com.househelp.medicalaccounting.medication.domain.ActiveIngredient;
 import com.househelp.medicalaccounting.medication.domain.Medication;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-public final class MedicationMapper {
+@Mapper(
+        componentModel = MappingConstants.ComponentModel.SPRING,
+        unmappedTargetPolicy = ReportingPolicy.ERROR
+)
+public interface MedicationMapper {
 
-    private MedicationMapper() {
-    }
+    @Mapping(target = "activeIngredients", source = "activeIngredients", qualifiedByName = "ingredientNames")
+    @Mapping(target = "formDisplayName", source = "form.displayName")
+    @Mapping(target = "packagingDisplayName", source = "packaging.displayName")
+    @Mapping(target = "stockUnitDisplayName", source = "stockUnit.displayName")
+    MedicationResponse toResponse(Medication medication);
 
-    public static MedicationResponse toResponse(Medication medication) {
-        List<String> ingredients = medication.getActiveIngredients().stream()
+    @Named("ingredientNames")
+    default List<String> ingredientNames(List<ActiveIngredient> ingredients) {
+        if (ingredients == null) {
+            return List.of();
+        }
+        return ingredients.stream()
                 .map(ActiveIngredient::getName)
                 .toList();
-
-        return new MedicationResponse(
-                medication.getId(),
-                medication.getName(),
-                ingredients,
-                medication.getDosage(),
-                medication.getForm(),
-                medication.getForm().getDisplayName(),
-                medication.getPackaging(),
-                medication.getPackaging().getDisplayName(),
-                medication.getStockUnit(),
-                medication.getStockUnit().getDisplayName(),
-                medication.getCreatedAt(),
-                medication.getUpdatedAt()
-        );
     }
 }

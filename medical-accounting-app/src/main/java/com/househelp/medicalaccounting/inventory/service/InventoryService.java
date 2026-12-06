@@ -13,8 +13,8 @@ import com.househelp.medicalaccounting.inventory.domain.InventoryItem;
 import com.househelp.medicalaccounting.inventory.domain.InventoryItemRepository;
 import com.househelp.medicalaccounting.medication.domain.Medication;
 import com.househelp.medicalaccounting.medication.domain.MedicationRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,19 +23,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class InventoryService {
-
-    private static final Logger log = LoggerFactory.getLogger(InventoryService.class);
 
     private final InventoryItemRepository inventoryItemRepository;
     private final MedicationRepository medicationRepository;
-
-    public InventoryService(InventoryItemRepository inventoryItemRepository,
-                            MedicationRepository medicationRepository) {
-        this.inventoryItemRepository = inventoryItemRepository;
-        this.medicationRepository = medicationRepository;
-    }
+    private final InventoryMapper inventoryMapper;
 
     @Transactional
     public InventoryItemResponse add(CreateInventoryItemRequest request) {
@@ -45,13 +40,17 @@ public class InventoryService {
 
         validateAmount(request.quantity(), medication.getStockUnit(), "Количество");
 
-        InventoryItem item = InventoryItem.create(medication, request.quantity());
+        InventoryItem item = InventoryItem.builder()
+                .medication(medication)
+                .quantity(request.quantity())
+                .build();
+
         InventoryItem saved = inventoryItemRepository.saveAndFlush(item);
         log.info("action=inventory_item_added itemId={} medicationId={} medication='{}' quantity={} unit={}",
                 saved.getId(), medication.getId(), medication.getName(),
                 Quantities.normalize(saved.getQuantity()), medication.getStockUnit());
 
-        return InventoryMapper.toResponse(saved);
+        return inventoryMapper.toResponse(saved);
     }
 
     @Transactional
@@ -79,7 +78,7 @@ public class InventoryService {
                 id, item.getMedication().getId(), Quantities.normalize(amount),
                 Quantities.normalize(saved.getQuantity()), unit);
 
-        return InventoryMapper.toResponse(saved);
+        return inventoryMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -87,7 +86,7 @@ public class InventoryService {
         log.debug("action=inventory_item_get itemId={}", id);
         InventoryItem item = inventoryItemRepository.findDetailedById(id)
                 .orElseThrow(() -> new NotFoundException("Позиция аптечки с id " + id + " не найдена"));
-        return InventoryMapper.toResponse(item);
+        return inventoryMapper.toResponse(item);
     }
 
     @Transactional(readOnly = true)
@@ -100,7 +99,7 @@ public class InventoryService {
 
         Page<InventoryItemResponse> page = inventoryItemRepository
                 .findAll(InventorySpecifications.filtered(filter), pageable)
-                .map(InventoryMapper::toResponse);
+                .map(inventoryMapper::toResponse);
         return PageResponseFactory.from(page);
     }
 

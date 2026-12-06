@@ -1,5 +1,7 @@
 package com.househelp.medicalaccounting.api.medication;
 
+import lombok.Getter;
+
 /**
  * Unit in which the remaining amount of a medication is tracked.
  * <p>
@@ -13,6 +15,7 @@ package com.househelp.medicalaccounting.api.medication;
  *     <li>suppositories — pieces.</li>
  * </ul>
  */
+@Getter
 public enum StockUnit {
 
     TABLET("таблетка", true),
@@ -28,17 +31,5 @@ public enum StockUnit {
     StockUnit(String displayName, boolean discrete) {
         this.displayName = displayName;
         this.discrete = discrete;
-    }
-
-    public String getDisplayName() {
-        return displayName;
-    }
-
-    /**
-     * Discrete units are counted in whole items (tablets, sachets, pieces).
-     * Milliliters and grams may have up to three decimal places.
-     */
-    public boolean isDiscrete() {
-        return discrete;
     }
 }
