@@ -30,16 +30,34 @@ REST‑сервис для учёта лекарств в домашней ап�
 - MapStruct 1.6.3
 - SLF4J / Logback
 - JUnit 6, MockMvc, Testcontainers 2.x
+- React 19, TypeScript, Vite
+- TanStack Query, Sonner, Lucide React
 
 ## Модули
 
 | Модуль | Назначение |
 | --- | --- |
 | `medical-accounting-api` | Контракт REST API: интерфейсы `MedicationApi` и `InventoryApi`, DTO, enum’ы. Не содержит реализации и не зависит от приложения. |
+| `medical-accounting-web` | React-фронтенд: поиск, фильтры, сортировка, добавление лекарства, карточка и действия с остатком. Собирается в jar со статикой в `META-INF/resources`. |
 | `medical-accounting-app` | Реализация: контроллеры, сервисы, JPA-сущности, репозитории, Flyway-миграции, конфигурация и тесты. |
 
 Клиентская сторона может зависеть только от `medical-accounting-api`, чтобы использовать те же DTO и
 описание endpoint’ов без привязки к серверной реализации.
+
+Фронтенд собирается Maven-плагином `frontend-maven-plugin` (Node.js скачивается автоматически) и
+попадает в итоговый jar приложения. В браузере доступен по адресу `http://localhost:8080/`.
+
+### Возможности интерфейса
+
+- Два блока на главной: слева поиск, добавление, фильтры и сортировка; справа — список лекарств.
+- Мгновенный поиск по названию и активным компонентам.
+- Фильтры по форме, упаковке, действующему веществу и наличию.
+- Сортировка по названию и остатку в обе стороны, а также по форме, упаковке, дозировке и
+  действующему веществу.
+- Модальное окно добавления лекарства с выбором формы, упаковки и начального остатка.
+- Карточка лекарства с полной информацией и действиями «Использовать», «Закончилось», «Удалить».
+- Подтверждение удаления; закончившиеся лекарства остаются в списке, тускнеют и получают бейдж
+  «Закончилось».
 
 ## Модель данных
 
@@ -129,7 +147,24 @@ Windows:
 java -jar medical-accounting-app/target/medical-accounting-app-0.0.1-SNAPSHOT.jar
 ```
 
-Приложение стартует на `http://localhost:8080`. Flyway автоматически применяет миграции.
+Приложение стартует на `http://localhost:8080`: там же открывается React-интерфейс. Flyway
+автоматически применяет миграции. Swagger UI доступен по адресу `http://localhost:8080/swagger-ui.html`.
+
+При первом `package`/`install` Maven скачает Node.js и соберёт фронтенд.
+
+### Разработка фронтенда
+
+Для запуска Vite dev-сервера с горячей перезагрузкой:
+
+```bash
+cd medical-accounting-web
+npm install
+npm run dev
+```
+
+Интерфейс откроется на `http://localhost:5173`. Запросы `/api` и `/actuator` проксируются на
+`http://localhost:8080`, поэтому backend должен быть запущен. Для другого адреса API можно задать
+`VITE_API_BASE_URL`.
 
 ### Настройки через переменные окружения
 
@@ -141,6 +176,9 @@ java -jar medical-accounting-app/target/medical-accounting-app-0.0.1-SNAPSHOT.ja
 | `DB_POOL_SIZE` | `10` |
 | `SERVER_PORT` | `8080` |
 | `APP_LOG_LEVEL` | `INFO` (для операций чтения — `DEBUG`) |
+
+Для фронтенда можно задать `VITE_API_BASE_URL` (по умолчанию `/api/v1`). В dev-режиме Vite
+проксирует запросы на `http://localhost:8080`, поэтому обычно переменная не нужна.
 
 ### Swagger UI и health
 
@@ -431,6 +469,17 @@ curl -X DELETE "http://localhost:8080/api/v1/medications/<medication-id>?cascade
 - защиту используемого лекарства от удаления и изменения единицы;
 - OpenAPI и health endpoints.
 
+Проверка типов и production-сборка фронтенда:
+
+```bash
+cd medical-accounting-web
+npm ci
+npm run build
+```
+
+`./mvnw clean package` собирает фронтенд и вкладывает его в jar приложения. Для быстрой проверки
+только backend-тестов фронтенд не требуется.
+
 ## Логирование действий
 
 `MedicationService` и `InventoryService` пишут структурированные сообщения через SLF4J/Logback
@@ -513,6 +562,15 @@ medical-accounting-api/                  # контракт REST API
         ├── InventoryApi.java
         └── dto
 
+medical-accounting-web/                  # React-фронтенд
+├── src
+│   ├── App.tsx                          # главная страница, поиск, фильтры, сортировка
+│   ├── api.ts                           # клиент REST API
+│   ├── catalog.ts                       # формы, упаковки, единицы измерения
+│   └── components                       # модальные окна, карточка, список
+├── package.json
+└── vite.config.ts
+
 medical-accounting-app/                  # реализация сервиса
 ├── src/main/java/com/househelp/medicalaccounting
 │   ├── common
@@ -541,5 +599,4 @@ medical-accounting-app/                  # реализация сервиса
   Spring Security.
 - Не отслеживаются сроки годности и партии. При необходимости их можно добавить в `InventoryItem`.
 - Логирование действий идёт в SLF4J/Logback; отдельной таблицы аудита в БД нет.
-- Нет фронтенда: сервис предоставляет только REST API и Swagger UI.
-- Нет стартовых данных: справочник и аптечка заполняются через API.
+- Нет стартовых данных: справочник и аптечка заполняются через интерфейс или API.

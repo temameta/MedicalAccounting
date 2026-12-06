@@ -18,6 +18,7 @@
 
     <modules>
         <module>medical-accounting-api</module>
+        <module>medical-accounting-web</module>
         <module>medical-accounting-app</module>
     </modules>
 
