@@ -1,0 +1,11 @@
+.git
+.gitignore
+.idea
+.mvn
+**/target
+**/node_modules
+medical-accounting-web/dist
+backups
+.env
+*.ppk
+*.log

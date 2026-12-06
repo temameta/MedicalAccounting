@@ -170,6 +170,48 @@ npm run dev
 командой `npm run build` в `medical-accounting-web` или выполните `mvn package`: приложение умеет
 раздавать статику из `medical-accounting-web/dist` и из classpath.
 
+## Деплой на Ubuntu-сервер
+
+На сервере один раз:
+
+```bash
+sudo bash deploy/server-bootstrap.sh
+```
+
+Скрипт устанавливает Docker, Compose, git, curl, ufw и dnsmasq, добавляет пользователя в
+группу `docker`, создаёт `/opt/medical-accounting` и настраивает `aptechka.loc`.
+
+Затем:
+
+```bash
+cd /opt/medical-accounting
+cp .env.example .env
+# задать свой пароль PostgreSQL
+chmod 600 .env
+./deploy/update.sh
+```
+
+`update.sh` делает backup БД, забирает изменения из Git, собирает образ на сервере, перезапускает
+контейнеры и ждёт `/actuator/health`.
+
+Обновление приложения:
+
+```bash
+cd /opt/medical-accounting
+./deploy/update.sh
+```
+
+Резервные копии лежат в `backups/`, хранятся 14 дней. Откат приложения на предыдущий образ:
+
+```bash
+./deploy/rollback.sh
+```
+
+Откат не откатывает миграции БД; при необходимости восстановите дамп из `backups/`.
+
+Для `aptechka.loc` роутер должен отдавать этот адрес на `192.168.1.77` (через локальную DNS-запись
+или DNS-сервер `192.168.1.77`). IP сервера лучше зарезервировать в DHCP роутера.
+
 ### Настройки через переменные окружения
 
 | Переменная | По умолчанию |

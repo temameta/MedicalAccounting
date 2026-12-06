@@ -6,6 +6,10 @@ target/
 node_modules/
 medical-accounting-web/dist/
 *.tsbuildinfo
+.env
+backups/
+deploy/state/
+*.ppk
 
 ### STS ###
 .apt_generated
