@@ -18,6 +18,16 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+  web:
+    resources:
+      static-locations:
+        - classpath:/META-INF/resources/
+        - classpath:/resources/
+        - classpath:/static/
+        - classpath:/public/
+        # Fallback for running from IntelliJ: the React build is served directly from dist.
+        - file:./medical-accounting-web/dist/
+        - file:../medical-accounting-web/dist/
 
 server:
   port: ${SERVER_PORT:8080}

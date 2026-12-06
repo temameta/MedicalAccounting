@@ -166,6 +166,10 @@ npm run dev
 `http://localhost:8080`, поэтому backend должен быть запущен. Для другого адреса API можно задать
 `VITE_API_BASE_URL`.
 
+Если backend запускается из IntelliJ и `http://localhost:8080/` отдаёт `404`, соберите фронтенд
+командой `npm run build` в `medical-accounting-web` или выполните `mvn package`: приложение умеет
+раздавать статику из `medical-accounting-web/dist` и из classpath.
+
 ### Настройки через переменные окружения
 
 | Переменная | По умолчанию |
