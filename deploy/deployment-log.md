@@ -211,3 +211,36 @@ Until the router is configured, the application is available by IP:
 ```text
 http://192.168.1.77/
 ```
+
+## 11. Final state
+
+The deployment was repeated after the final journal commit:
+
+```bash
+cd /opt/medical-accounting
+./deploy/update.sh
+```
+
+Result:
+
+- current image: `medical-accounting-app:7676226`;
+- previous image: `medical-accounting-app:ed75c52`;
+- PostgreSQL: healthy, persistent named volume;
+- application: `UP`;
+- frontend: `200`;
+- server-side DNS: `aptechka.loc -> 192.168.1.77`;
+- UFW: active;
+- Docker and dnsmasq: enabled at boot;
+- backups: 3 files in `backups/`.
+
+Server network details for the router reservation:
+
+```text
+Hostname: temi
+Interface: wlp1s0
+IPv4: 192.168.1.77/24
+MAC: b8:86:87:5a:6c:5b
+Gateway: 192.168.1.1
+```
+
+The only manual step left is router configuration for `aptechka.loc` on phones.
