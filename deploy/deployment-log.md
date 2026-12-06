@@ -49,12 +49,97 @@ Result:
 - Disk: 98 GiB, 88 GiB free.
 - systemd-resolved listens on `127.0.0.53:53` and `127.0.0.54:53`; LAN port `53` is free.
 
-## 3. Planned server setup
+## 3. Server bootstrap
 
-```bash
-sudo bash deploy/server-bootstrap.sh
+The bootstrap script was copied with `pscp` and executed through `sudo`:
+
+```powershell
+pscp -batch -load my-serv -i <deploy-key> deploy/server-bootstrap.sh `
+  temi@192.168.1.77:/tmp/medical-accounting-server-bootstrap.sh
+
+# The sudo password was supplied via stdin and is intentionally not recorded.
+plink -batch -load my-serv -i <deploy-key> `
+  "sudo -S bash /tmp/medical-accounting-server-bootstrap.sh"
 ```
 
-The bootstrap script installs Docker Engine, Compose, git, curl, ufw and dnsmasq;
-adds the deploy user to the `docker` group; prepares `/opt/medical-accounting`;
-and configures `aptechka.loc` in dnsmasq.
+Result:
+
+- Docker Engine `29.10.1`;
+- Docker Compose `v5.8.1`;
+- user `temi` added to group `docker`;
+- `/opt/medical-accounting` created with owner `temi:temi`, mode `750`;
+- dnsmasq resolves `aptechka.loc -> 192.168.1.77` on the server;
+- UFW active: SSH from anywhere, ports `80`, `53/udp`, `53/tcp` from
+  `192.168.1.0/24`.
+
+## 4. Repository and environment
+
+```bash
+cd /opt/medical-accounting
+git clone --branch master https://github.com/temameta/MedicalAccounting.git .
+```
+
+`.env` was generated on the server with a random PostgreSQL password:
+
+```bash
+POSTGRES_DB=medical_accounting
+POSTGRES_USER=medical
+POSTGRES_PASSWORD=<generated-secret>
+BIND_IP=192.168.1.77
+APP_PORT=80
+APP_LOG_LEVEL=INFO
+JAVA_TOOL_OPTIONS=-Xms128m -Xmx512m
+TZ=Europe/Moscow
+```
+
+`chmod 600 .env` and `docker compose -f compose.prod.yaml config --quiet` passed.
+
+## 5. First deployment
+
+```bash
+cd /opt/medical-accounting
+./deploy/update.sh
+```
+
+Result:
+
+- image built on the server: `medical-accounting-app:92ca079`;
+- PostgreSQL healthy;
+- application healthy at `http://192.168.1.77:80/actuator/health`;
+- frontend served from the jar;
+- `deploy/state/current-tag` contains `92ca079`.
+
+## 6. Post-deploy checks
+
+```bash
+curl -fsS http://192.168.1.77:80/actuator/health
+dig +short @192.168.1.77 aptechka.loc
+docker compose -f compose.prod.yaml ps
+```
+
+Result:
+
+- `192.168.1.77/` returns `200`;
+- `/actuator/health` returns `UP`;
+- `dig` returns `192.168.1.77`;
+- after `docker compose restart app`, a test medication and inventory item
+  remained in PostgreSQL;
+- test data was deleted afterwards;
+- `deploy/backup.sh` created `backups/medical-accounting-20261207-014413.sql.gz`.
+
+## 7. DNS for phones
+
+The server-side dnsmasq answers correctly:
+
+```powershell
+Resolve-DnsName -Server 192.168.1.77 -Name aptechka.loc -Type A
+```
+
+The Windows system resolver does not yet know about it, and phones will not either
+until the router is configured with one of:
+
+- local DNS record `aptechka.loc -> 192.168.1.77`; or
+- DHCP DNS server `192.168.1.77` (with `192.168.1.1` as fallback).
+
+The server IP `192.168.1.77` is currently DHCP-assigned; it must be reserved in the
+router before relying on the name.
