@@ -166,3 +166,48 @@ Result:
 The update path is working. The application continues to be available at
 `http://192.168.1.77/`. The remaining manual step is router configuration for the
 `aptechka.loc` name on phones.
+
+## 9. Final checks
+
+```bash
+cd /opt/medical-accounting
+ls -l .env
+cat deploy/state/current-tag
+cat deploy/state/previous-tag
+bash -n deploy/backup.sh
+bash -n deploy/update.sh
+bash -n deploy/rollback.sh
+bash -n deploy/server-bootstrap.sh
+```
+
+Result:
+
+- `.env` is `-rw------- temi:temi`;
+- current app image tag: `ed75c52`;
+- previous image tag: `92ca079`;
+- all deploy scripts pass `bash -n`;
+- repository is at `7ae1e23` (only the deployment journal changed after the
+  running image was built).
+
+## 10. Remaining router step
+
+To make `http://aptechka.loc` work on phones, configure one of these in the router:
+
+1. Local DNS / DNS host mapping:
+   `aptechka.loc -> 192.168.1.77`.
+2. Or DHCP DNS server `192.168.1.77` with `192.168.1.1` as fallback.
+
+Also reserve `192.168.1.77` for the server in DHCP. The server-side dnsmasq is already
+running and answers `aptechka.loc` correctly when queried directly:
+
+```powershell
+Resolve-DnsName -Server 192.168.1.77 -Name aptechka.loc -Type A
+```
+
+Result: `aptechka.loc -> 192.168.1.77`.
+
+Until the router is configured, the application is available by IP:
+
+```text
+http://192.168.1.77/
+```
