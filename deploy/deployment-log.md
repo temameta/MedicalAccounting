@@ -143,3 +143,26 @@ until the router is configured with one of:
 
 The server IP `192.168.1.77` is currently DHCP-assigned; it must be reserved in the
 router before relying on the name.
+
+## 8. Update test
+
+A second commit (`ed75c52`, deployment journal) was pushed and applied with:
+
+```bash
+cd /opt/medical-accounting
+./deploy/update.sh
+```
+
+Result:
+
+- backup created before update;
+- code pulled with `git pull --ff-only`;
+- new image built: `medical-accounting-app:ed75c52`;
+- app container recreated, PostgreSQL stayed running;
+- `/actuator/health` returned `UP`;
+- `deploy/state/current-tag` = `ed75c52`;
+- `deploy/state/previous-tag` = `92ca079`.
+
+The update path is working. The application continues to be available at
+`http://192.168.1.77/`. The remaining manual step is router configuration for the
+`aptechka.loc` name on phones.
